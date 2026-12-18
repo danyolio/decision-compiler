@@ -1,0 +1,65 @@
+import Foundation
+
+enum GeminiModelPreset: String, CaseIterable, Identifiable, Sendable {
+    case flashLite = "gemini-3.5-flash-lite"
+    case flash38 = "gemini-3.8-flash"
+    case neon = "gemini-4-neon"
+
+    var id: String { rawValue }
+    var modelId: String { rawValue }
+
+    var thinkingLevel: String? {
+        switch self {
+        case .flashLite: return nil
+        case .flash38: return "LOW"
+        case .neon: return "LOW"
+        }
+    }
+
+    var shortLabel: String {
+        switch self {
+        case .flashLite: return "3.5 Flash-Lite"
+        case .flash38: return "3.8 Flash"
+        case .neon: return "4 Neon"
+        }
+    }
+
+    var menuLabel: String {
+        switch self {
+        case .flashLite: return "Gemini 3.5 Flash-Lite (Fastest · ~2s)"
+        case .flash38: return "Gemini 3.8 Flash (Balanced · ~4s)"
+        case .neon: return "Gemini 4 Neon (Deep · ~13s)"
+        }
+    }
+}
+
+enum Config {
+    /// Paste your Gemini API key inside the quotes (`Config.swift` is gitignored),
+    /// or launch with `GEMINI_API_KEY` set in your environment.
+    static let apiKey = ""
+
+    /// Uses Live Gemini automatically whenever an API key is configured;
+    /// falls back to offline Mock Mode only when no key is set.
+    static var defaultUseMockMode: Bool { !hasConfiguredAPIKey }
+
+    /// Ultra-snappy default preset (~2s near-real-time structured JSON).
+    static let defaultModelPreset: GeminiModelPreset = .flashLite
+    static let geminiModel = defaultModelPreset.modelId
+    static let geminiThinkingLevel: String? = defaultModelPreset.thinkingLevel
+
+    /// Resolves `GEMINI_API_KEY` from the process environment first, then `Config.apiKey`.
+    static var resolvedAPIKey: String? {
+        if let envKey = ProcessInfo.processInfo.environment["GEMINI_API_KEY"]?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+           !envKey.isEmpty {
+            return envKey
+        }
+
+        let trimmed = apiKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? nil : trimmed
+    }
+
+    static var hasConfiguredAPIKey: Bool {
+        resolvedAPIKey != nil
+    }
+}

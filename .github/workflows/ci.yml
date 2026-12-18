@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Prepare gitignored Config.swift
+        run: cp Sources/DecisionCompiler/Config.swift.example Sources/DecisionCompiler/Config.swift
+
+      - name: Check release script syntax
+        run: bash -n scripts/bundle-app.sh scripts/release-shareable.sh
+
+      - name: Run unit tests
+        run: swift test
